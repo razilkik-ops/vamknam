@@ -8,11 +8,11 @@ const settings = JSON.parse(await readFile(path.join(root,'site-settings.json'),
 const pages = [
   ['index.html', 'Изделия из дерева с душой', '/'],
   ['catalog/index.html', 'Каталог', '/catalog'],
-  ['cart/index.html', 'Корзина', '/cart'],
+  ['cart/index.html', 'Список для обсуждения', '/cart'],
   ['about/index.html', 'О мастере', '/about'],
   ['reviews/index.html', 'Отзывы', '/reviews'],
   ['contacts/index.html', 'Контакты', '/contacts'],
-  ['how-to-order/index.html', 'Как заказать', '/how-to-order'],
+  ['how-to-order/index.html', 'Обсудить изделие', '/how-to-order'],
   ['product/index.html', 'Изделия', '/product'],
   ['product/klyuchnitsa-listya/index.html', 'Ключница «Листья»', '/product/klyuchnitsa-listya'],
   ['product/house/index.html', 'Копилка «Домик»', '/product/house'],
@@ -24,7 +24,7 @@ const pages = [
 ];
 const navigation = [
   {label:'Каталог',href:'catalog/',path:'/catalog'},
-  {label:'Как заказать',href:'how-to-order/',path:'/how-to-order'},
+  {label:'Обсудить изделие',href:'how-to-order/',path:'/how-to-order'},
   {label:'О мастере',href:'about/',path:'/about'},
   {label:'Отзывы',href:'reviews/',path:'/reviews'},
   {label:'Контакты',href:'contacts/',path:'/contacts'}
@@ -35,7 +35,7 @@ for (const [filename,title,currentPath] of pages) {
   const html = await ejs.renderFile(path.join(root,'views/layout.ejs'), {
     title,currentPath,pageClass,navigation,settings,
     base: depth ? '../'.repeat(depth) : './',
-    is404: filename === '404.html',assetVersion:'20261127-product-photo-magnifier'
+    is404: filename === '404.html',assetVersion:'20261204-consultation'
   }, {rmWhitespace:true});
   const target = path.join(root,'dist',filename);
   await mkdir(path.dirname(target),{recursive:true});

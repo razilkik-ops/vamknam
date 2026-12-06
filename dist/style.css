@@ -704,3 +704,62 @@ body:has(#discussion-dialog[open]) { overflow: hidden; }
  #header .header-contacts .phone{font-size:18px}
 }
 @media(max-width:540px){.home-page .featured-slide .order-button{width:auto;min-width:140px;white-space:nowrap;padding:7px 14px}}
+
+#footer .footer-contacts > .footer-cookie-settings {
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cookie-notice {
+  position: fixed;
+  z-index: 20;
+  inset: auto max(16px, env(safe-area-inset-right)) max(16px, env(safe-area-inset-bottom)) 16px;
+  width: min(700px, calc(100% - 32px));
+  margin-left: auto;
+  padding: clamp(16px, 3vw, 22px);
+  display: grid;
+  gap: 14px;
+  color: var(--ink);
+  background: #fcf8ef;
+  border: 1px solid #d5c3a9;
+  border-radius: 16px;
+  box-shadow: 0 10px 38px #2f201b30;
+}
+.cookie-notice[hidden] { display: none; }
+.cookie-notice h2 { font: 700 24px/1.1 var(--serif); margin: 0 0 8px; }
+.cookie-notice p { margin: 0 0 6px; }
+.cookie-notice a, .discussion-history a, .history-clear {
+  color: #705336;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.cookie-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.cookie-actions .button {
+  background: #f3ead9;
+  border: 1px solid #ccb596;
+  color: var(--ink);
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 15px;
+}
+.cookie-actions .button:hover { background: #ead9b9; }
+.cookie-actions .button[aria-pressed="true"] { border-color: #8e6338; background: #ead9b9; }
+.cookie-page { max-width: 760px; }
+.cookie-settings, .cookie-storage-info { margin: 26px 0; }
+.cookie-page h2 { font: 700 26px/1.2 var(--serif); margin-bottom: 10px; }
+.cookie-page dl { margin: 0; }
+.cookie-page dt { font-weight: 700; }
+.cookie-page dd { margin: 4px 0 16px; }
+.cookie-settings .cookie-actions { margin-top: 12px; }
+.cookie-settings [role="status"] { margin-top: 8px; }
+.discussion-history { margin-top: 18px; border-top: 1px solid var(--line); padding-top: 12px; }
+.discussion-history summary { cursor: pointer; font-weight: 700; }
+.discussion-history [data-history-body] { margin-top: 10px; font-size: 15px; }
+.discussion-history-list { list-style: none; display: grid; gap: 8px; padding: 0; margin: 0 0 10px; }
+.discussion-history-list li { border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.discussion-history-list time { color: #705336; font-size: 13px; }
+.discussion-history-list p { margin: 4px 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+.history-clear { border: 0; background: transparent; padding: 6px 0; }
+@media (max-width: 480px) {
+  .cookie-actions .button { flex: 1 1 141px; justify-content: center; }
+}

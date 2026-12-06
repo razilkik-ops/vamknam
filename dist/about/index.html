@@ -10,9 +10,9 @@
 <meta name="description" content="Авторские ключницы, копилки, блокноты и декор из дерева. Лазерная резка и персонализация. vamknam.by">
 <link rel="icon" href="assets/header/brand-flower.webp" type="image/webp">
 
-<link rel="stylesheet" href="style.css?v=20261206-discussion-products">
+<link rel="stylesheet" href="style.css?v=20261206-cookies-discussion-history">
 <script>window.VAMKNAM_SITE={"email":"vamknamcraft@gmail.com","heroVideo":"assets/video/laser-engraving-restored.mp4","heroVideoPoster":"assets/video/laser-engraving-restored-poster.webp","heroVideoType":"video/mp4"};</script>
-<script defer src="app.js?v=20261206-discussion-products"></script>
+<script defer src="app.js?v=20261206-cookies-discussion-history"></script>
 </head>
 <body class="inner-page">
 <header id="header" class="header">
@@ -53,8 +53,10 @@
 </div>
 </div>
 </header>
-<main id="app"></main>
-<footer id="footer"><div class="footer-inner footer-contacts"><a class="footer-email" href="mailto:vamknamcraft@gmail.com"><img src="assets/reference/email.svg" width="25" height="25" alt=""><span>vamknamcraft@gmail.com</span></a><a class="footer-instagram" href="https://www.instagram.com/vamknam.by/" target="_blank" rel="noopener"><img src="assets/header/instagram.webp" width="38" height="38" alt=""><span>Instagram</span></a></div></footer>
+<main id="app">
+
+</main>
+<footer id="footer"><div class="footer-inner footer-contacts"><a class="footer-email" href="mailto:vamknamcraft@gmail.com"><img src="assets/reference/email.svg" width="25" height="25" alt=""><span>vamknamcraft@gmail.com</span></a><a class="footer-instagram" href="https://www.instagram.com/vamknam.by/" target="_blank" rel="noopener"><img src="assets/header/instagram.webp" width="38" height="38" alt=""><span>Instagram</span></a><a class="footer-cookie-settings" href="cookies/">Настройки cookies</a></div></footer>
 <dialog id="cart-drawer" class="cart-drawer" aria-labelledby="cart-drawer-title">
 <div class="drawer-heading">
 <div><h2 id="cart-drawer-title">Список для обсуждения</h2></div>
@@ -69,6 +71,17 @@
 </div>
 <div class="discussion-content"></div>
 </dialog>
+<aside class="cookie-notice" id="cookie-notice" aria-labelledby="cookie-notice-title" hidden>
+<div>
+<h2 id="cookie-notice-title">Cookies и история обсуждений</h2>
+<p>Разрешите сохранять подготовленные сообщения в этом браузере на 24 часа. Ваш выбор тоже запомним на сутки.</p>
+<a href="cookies/">Подробнее и настройки</a>
+</div>
+<div class="cookie-actions">
+<button type="button" class="button" data-cookie-choice="allow">Разрешить историю</button>
+<button type="button" class="button" data-cookie-choice="decline">Только необходимые</button>
+</div>
+</aside>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="cart-announcement" class="sr-only" role="status" aria-live="polite"></div>
 </body>

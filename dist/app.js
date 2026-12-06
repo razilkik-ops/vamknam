@@ -261,9 +261,86 @@ function discussionDraft(items){
 function phoneFallback(){
  return `<p class="discussion-phone">Нет Telegram? <a href="${PHONE_URL}">Позвонить мастеру: ${PHONE}</a></p>`;
 }
+function telegramDraftURL(text){
+ const link=new URL(TG);
+ link.searchParams.set('text',text);
+ return link.href;
+}
 function telegramAction(items){
- const link=TG+'?text='+encodeURIComponent(discussionDraft(items));
- return `<a class="button discussion-telegram" href="${link}" target="_blank" rel="noopener">Обсудить в Telegram ${icon('arrow')}</a>${phoneFallback()}`;
+ return `<a class="button discussion-telegram" href="${telegramDraftURL(discussionDraft(items))}" target="_blank" rel="noopener" data-discussion-draft>Обсудить в Telegram ${icon('arrow')}</a>${phoneFallback()}`;
+}
+
+const HISTORY_KEY='vamknam-discussion-history-v1';
+const COOKIE_NAME='vamknam_discussion_preference';
+const RETENTION_SECONDS=86400;
+const RETENTION_MS=RETENTION_SECONDS*1000;
+const cookieNotice=document.querySelector('#cookie-notice');
+const historyDate=new Intl.DateTimeFormat('ru-BY',{dateStyle:'short',timeStyle:'short'});
+let storageTimer;
+
+function cookieChoice(){
+ const prefix=COOKIE_NAME+'=';
+ const value=document.cookie.split('; ').find(cookie=>cookie.startsWith(prefix))?.slice(prefix.length);
+ const [mode,expiry]=value?.split('.')||[];
+ const expiresAt=Number(expiry);
+ return (mode==='allow'||mode==='decline')&&expiresAt>Date.now()?{mode,expiresAt}:null;
+}
+function readDiscussionHistory(){
+ try{
+  const raw=localStorage.getItem(HISTORY_KEY);
+  if(raw===null)return [];
+  const records=JSON.parse(raw);
+  const now=Date.now();
+  const cutoff=now-RETENTION_MS;
+  const history=Array.isArray(records)?records.filter(entry=>typeof entry?.text==='string'&&entry.createdAt>cutoff&&entry.createdAt<=now&&Number.isFinite(entry.createdAt)):[];
+  if(!history.length)localStorage.removeItem(HISTORY_KEY);
+  else if(history.length!==records.length)localStorage.setItem(HISTORY_KEY,JSON.stringify(history));
+  return history;
+ }catch{return [];}
+}
+function clearDiscussionHistory(){
+ try{localStorage.removeItem(HISTORY_KEY);}catch{}
+}
+function setCookieChoice(mode){
+ const expiresAt=Date.now()+RETENTION_MS;
+ const secure=location.protocol==='https:'?'; Secure':'';
+ document.cookie=`${COOKIE_NAME}=${mode}.${expiresAt}; Max-Age=${RETENTION_SECONDS}; Path=${basePath}; SameSite=Lax${secure}`;
+ if(mode==='decline')clearDiscussionHistory();
+ refreshDiscussionStorage();
+ if(cookieChoice()?.mode!==mode)toast('Браузер заблокировал сохранение настроек');
+}
+function rememberDiscussion(text){
+ if(!text||cookieChoice()?.mode!=='allow')return;
+ try{
+  const history=readDiscussionHistory();
+  history.unshift({text,createdAt:Date.now()});
+  localStorage.setItem(HISTORY_KEY,JSON.stringify(history));
+ }catch{return;}
+ refreshDiscussionStorage();
+}
+function refreshDiscussionStorage(){
+ const choice=cookieChoice();
+ const history=readDiscussionHistory();
+ cookieNotice.hidden=path==='/cookies'||Boolean(choice);
+ document.querySelectorAll('[data-cookie-choice][aria-pressed]').forEach(button=>{
+  button.setAttribute('aria-pressed',String(button.dataset.cookieChoice===choice?.mode));
+ });
+ const status=document.querySelector('[data-cookie-status]');
+ if(status)status.textContent=choice?.mode==='allow'?'Сохранение истории включено.':choice?'Сохранение истории выключено.':'Настройки пока не выбраны.';
+
+ const historyBodies=document.querySelectorAll('[data-history-body]');
+ if(historyBodies.length){
+  const entries=history.map(entry=>`<li>
+   <time datetime="${new Date(entry.createdAt).toISOString()}">${historyDate.format(entry.createdAt)}</time>
+   <p>${esc(entry.text)}</p>
+   <a href="${telegramDraftURL(entry.text)}" target="_blank" rel="noopener">Открыть черновик в Telegram</a>
+  </li>`).join('');
+  const content=entries?`<ul class="discussion-history-list">${entries}</ul><button class="history-clear" type="button" data-clear-discussion-history>Очистить историю</button>`:`<p>Пока нет сохранённых сообщений.</p>${choice?.mode==='allow'||path==='/cookies'?'':'<a href="cookies/">Настройки cookies и истории</a>'}`;
+  historyBodies.forEach(body=>{if(body.innerHTML!==content)body.innerHTML=content;});
+ }
+ clearTimeout(storageTimer);
+ const nextExpiry=history.reduce((next,entry)=>Math.min(next,entry.createdAt+RETENTION_MS),choice?.expiresAt??Infinity);
+ if(Number.isFinite(nextExpiry))storageTimer=setTimeout(refreshDiscussionStorage,Math.max(1,nextExpiry-Date.now()));
 }
 function discussionForm(items){
  const productPreviews=items.map(({id,qty})=>{
@@ -282,7 +359,11 @@ function discussionForm(items){
   <input type="hidden" name="text" value="${esc(discussionDraft(items))}">
   <button class="button discussion-telegram" type="submit">Обсудить в Telegram ${icon('arrow')}</button>
   ${phoneFallback()}
- </form>`;
+ </form>
+ <details class="discussion-history">
+  <summary>История обсуждений</summary>
+  <div data-history-body></div>
+ </details>`;
 }
 function orderPage(){
  const items=consultationItems();
@@ -357,8 +438,16 @@ function saveForDiscussion(id){
  }
  openCart(alreadySaved?null:id);
 }
-if(path==='/')home();else if(path==='/catalog')catalog();else if(path==='/how-to-order')orderPage();else if(path==='/about')aboutPage();else if(path==='/reviews')reviewsPage();else if(path==='/contacts')contactsPage();else if(path==='/cart')cartPage();else if(path.startsWith('/product')){const slug=path.split('/')[2];productPage(params.get('id')||(slug==='klyuchnitsa-listya'?'leaves':({savings:'house',cannon:'mini-bar',pen:'notebook'})[slug]||slug)||'leaves');}else notFound();
+if(path==='/')home();else if(path==='/catalog')catalog();else if(path==='/how-to-order')orderPage();else if(path==='/about')aboutPage();else if(path==='/reviews')reviewsPage();else if(path==='/contacts')contactsPage();else if(path==='/cart')cartPage();else if(path.startsWith('/product')){const slug=path.split('/')[2];productPage(params.get('id')||(slug==='klyuchnitsa-listya'?'leaves':({savings:'house',cannon:'mini-bar',pen:'notebook'})[slug]||slug)||'leaves');}else if(path!=='/cookies')notFound();
 saveCart();
+refreshDiscussionStorage();
+window.addEventListener('pageshow',refreshDiscussionStorage);
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)refreshDiscussionStorage();
+});
+window.addEventListener('storage',e=>{
+ if(e.key===HISTORY_KEY||e.key===null)refreshDiscussionStorage();
+});
 const cartDrawer=document.querySelector('#cart-drawer');
 cartDrawer.addEventListener('close',()=>document.body.classList.remove('cart-open'));
 cartDrawer.addEventListener('click',e=>{if(e.target===cartDrawer){const r=cartDrawer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeCart();}});
@@ -370,9 +459,19 @@ document.addEventListener('formdata',e=>{
  if(!e.target.matches('.discussion-form'))return;
  const wishes=e.target.querySelector('textarea').value.trim();
  if(wishes)e.formData.set('text',e.formData.get('text')+'\n\n'+wishes);
+ rememberDiscussion(e.formData.get('text'));
 });
 document.querySelector('#menu-toggle').addEventListener('click',e=>{const btn=e.currentTarget;const open=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',open);btn.setAttribute('aria-label',open?'Закрыть меню':'Открыть меню');document.querySelector('#main-nav').classList.toggle('open',open);});
 document.addEventListener('click',e=>{
+ const preference=e.target.closest('[data-cookie-choice]');
+ if(preference)setCookieChoice(preference.dataset.cookieChoice);
+ if(e.target.closest('[data-clear-discussion-history]')){
+  clearDiscussionHistory();
+  refreshDiscussionStorage();
+  toast('История обсуждений очищена');
+ }
+ const draft=e.target.closest('[data-discussion-draft]');
+ if(draft)rememberDiscussion(new URL(draft.href).searchParams.get('text'));
  const save=e.target.closest('[data-save-product]');if(save)saveForDiscussion(save.dataset.saveProduct);
  const qty=e.target.closest('[data-cart-qty]');if(qty){const index=Number(qty.dataset.cartQty);const item=cart[index];if(item){item.qty=Math.max(1,Math.min(99,item.qty+Number(qty.dataset.delta)));refreshCartViews(`[data-cart-qty="${index}"][data-delta="${qty.dataset.delta}"]`);}}
  const remove=e.target.closest('[data-cart-remove]');if(remove){const index=Number(remove.dataset.cartRemove);if(cart[index]){cart.splice(index,1);refreshCartViews();}}
@@ -384,6 +483,7 @@ document.addEventListener('click',e=>{
   const items=product?[{id:product.id,qty:1}]:cart;
   const listLink=!product&&cart.length?`<a class="discussion-list-link" href="cart/">Редактировать список изделий</a>`:'';
   discussionDialog.querySelector('.discussion-content').innerHTML=discussionForm(items)+listLink;
+  refreshDiscussionStorage();
   discussionDialog.showModal();
  }
  if(e.target.closest('#main-nav a')){document.querySelector('#main-nav').classList.remove('open');document.querySelector('#menu-toggle').setAttribute('aria-expanded','false');}

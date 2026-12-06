@@ -1,0 +1,28 @@
+<div class="standard-container content-page cookie-page">
+  <h1>Cookies и история обсуждений</h1>
+  <p class="content-lead">Управляйте сохранением сообщений в этом браузере.</p>
+  <section class="cookie-settings" aria-labelledby="cookie-settings-title">
+    <h2 id="cookie-settings-title">Настройки</h2>
+    <p>Можно изменить выбор в любой момент. Кнопка «Только необходимые» отключает сохранение сообщений и очищает историю.</p>
+    <div class="cookie-actions" role="group" aria-label="Сохранение истории обсуждений">
+      <button type="button" class="button" data-cookie-choice="allow" aria-pressed="false">Разрешить историю</button>
+      <button type="button" class="button" data-cookie-choice="decline" aria-pressed="false">Только необходимые</button>
+    </div>
+    <p data-cookie-status role="status"></p>
+  </section>
+  <section class="cookie-storage-info" aria-labelledby="cookie-storage-title">
+    <h2 id="cookie-storage-title">Что хранится в браузере</h2>
+    <dl>
+      <dt>Выбор настроек</dt>
+      <dd>Файл cookie хранит только ваш выбор в течение 24 часов.</dd>
+      <dt>История обсуждений</dt>
+      <dd>Если вы разрешили хранение, при переходе в Telegram сайт сохраняет текст подготовленного сообщения в localStorage на 24 часа. При переходе текст передаётся в Telegram как черновик. Переписку и ответы мастера можно посмотреть в Telegram.</dd>
+      <dt>Список изделий</dt>
+      <dd>Изделия, которые вы сохранили для обсуждения, остаются в этом браузере, пока вы их не удалите или не очистите данные сайта.</dd>
+    </dl>
+  </section>
+  <section class="discussion-history" aria-labelledby="cookie-history-title">
+    <h2 id="cookie-history-title">История обсуждений</h2>
+    <div data-history-body></div>
+  </section>
+</div>

@@ -9,6 +9,7 @@ const pages = [
   ['index.html', 'Изделия из дерева с душой', '/'],
   ['catalog/index.html', 'Каталог', '/catalog'],
   ['cart/index.html', 'Список для обсуждения', '/cart'],
+  ['cookies/index.html', 'Cookies и история обсуждений', '/cookies'],
   ['about/index.html', 'О мастере', '/about'],
   ['reviews/index.html', 'Отзывы', '/reviews'],
   ['contacts/index.html', 'Контакты', '/contacts'],
@@ -35,7 +36,7 @@ for (const [filename,title,currentPath] of pages) {
   const html = await ejs.renderFile(path.join(root,'views/layout.ejs'), {
     title,currentPath,pageClass,navigation,settings,
     base: depth ? '../'.repeat(depth) : './',
-    is404: filename === '404.html',assetVersion:'20261206-discussion-products'
+    is404: filename === '404.html',assetVersion:'20261206-cookies-discussion-history'
   }, {rmWhitespace:true});
   const target = path.join(root,'dist',filename);
   await mkdir(path.dirname(target),{recursive:true});

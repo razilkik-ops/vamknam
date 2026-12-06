@@ -90,7 +90,7 @@ function ready(env) {
   const adminId = Number(env.ADMIN_CHAT_ID);
   return /^[1-9]\d*:[A-Za-z0-9_-]+$/.test(env.TELEGRAM_BOT_TOKEN || '') &&
     /^[A-Za-z0-9_-]{32,256}$/.test(env.TELEGRAM_WEBHOOK_SECRET || '') &&
-    Number.isSafeInteger(adminId) && adminId > 0;
+    Number.isSafeInteger(adminId) && adminId !== 0;
 }
 
 async function createDraft(request, env) {
@@ -122,10 +122,14 @@ async function webhook(request, env) {
   }
   const update = await readJson(request, 128 * 1024);
   const message = update?.message;
-  if (!Number.isSafeInteger(update?.update_id) || message?.chat?.type !== 'private' ||
-      message.from?.is_bot || !Number.isSafeInteger(message.from?.id) || message.from.id !== message.chat.id) {
+  if (!Number.isSafeInteger(update?.update_id) || !Number.isSafeInteger(message?.from?.id) ||
+      message.from.is_bot || !Number.isSafeInteger(message.chat?.id)) {
     return new Response(null, { status: 204 });
   }
+  const { id, type } = message.chat;
+  const privateChat = type === 'private' && id === message.from.id;
+  const inboxGroup = (type === 'group' || type === 'supergroup') && id === Number(env.ADMIN_CHAT_ID);
+  if (!privateChat && !inboxGroup) return new Response(null, { status: 204 });
   await env.BOT_STATE.getByName(`update:${update.update_id}`).deliver(message);
   return new Response(null, { status: 204 });
 }
@@ -191,8 +195,8 @@ export class BotState extends DurableObject {
     const adminId = Number(this.env.ADMIN_CHAT_ID);
     const fromAdmin = clientId === adminId;
 
-    if (body === '/id') {
-      await send(this.env, clientId, `Ваш Telegram ID — ${clientId}.`);
+    if (/^\/id(?:@[A-Za-z0-9_]+)?$/.test(body)) {
+      await send(this.env, clientId, `ID чата — ${clientId}.`);
       return;
     }
     if (!ready(this.env)) {
@@ -200,7 +204,9 @@ export class BotState extends DurableObject {
       return;
     }
     if (fromAdmin) {
-      await this.replyToClient(message);
+      if (message.chat.type === 'private' || message.reply_to_message?.from?.id === this.botUserId()) {
+        await this.replyToClient(message);
+      }
       return;
     }
     const start = /^\/start(?: (\S+))?$/.exec(body);
@@ -239,11 +245,14 @@ export class BotState extends DurableObject {
     }
   }
 
+  botUserId() {
+    return Number(this.env.TELEGRAM_BOT_TOKEN.split(':')[0]);
+  }
+
   async replyToClient(message) {
     const original = message.reply_to_message;
-    const botId = Number(this.env.TELEGRAM_BOT_TOKEN.split(':')[0]);
     const recipient = Number(RECIPIENT.exec(original?.text || original?.caption || '')?.[1]);
-    if (original?.from?.id !== botId || !Number.isSafeInteger(recipient) || recipient === message.chat.id) {
+    if (original?.from?.id !== this.botUserId() || !Number.isSafeInteger(recipient) || recipient === message.chat.id) {
       await send(this.env, message.chat.id, 'Чтобы ответить клиенту, выберите «Ответить» на его заявку или сообщение в этом чате.');
       return;
     }

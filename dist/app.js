@@ -2,8 +2,9 @@
 const IG='https://www.instagram.com/vamknam.by/';
 const PHONE='+375 44 753-53-10';
 const PHONE_URL='tel:+375447535310';
-const TG='https://t.me/+375447535310';
 const SITE=window.VAMKNAM_SITE||{};
+const TELEGRAM_BOT=SITE.telegramBot;
+const TG=TELEGRAM_BOT?`https://t.me/${TELEGRAM_BOT.username}`:'https://t.me/+375447535310';
 const A='assets/reference/';
 const params=new URLSearchParams(location.search);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -266,8 +267,40 @@ function telegramDraftURL(text){
  link.searchParams.set('text',text);
  return link.href;
 }
+const botStatus=TELEGRAM_BOT?'<p class="telegram-launch-status" data-telegram-status role="status"></p>':'';
 function telegramAction(items){
- return `<a class="button discussion-telegram" href="${telegramDraftURL(discussionDraft(items))}" target="_blank" rel="noopener" data-discussion-draft>Обсудить в Telegram ${icon('arrow')}</a>${phoneFallback()}`;
+ return `<a class="button discussion-telegram" href="${telegramDraftURL(discussionDraft(items))}" target="_blank" rel="noopener" data-discussion-draft>Обсудить в Telegram ${icon('arrow')}</a>${botStatus}${phoneFallback()}`;
+}
+function discussionMessage(form){
+ return [form.elements.text.value,form.querySelector('textarea').value.trim()].filter(Boolean).join('\n\n');
+}
+async function openBotDraft(text,control,save){
+ if(control.getAttribute('aria-busy')==='true')return;
+ const status=control.parentElement.querySelector('[data-telegram-status]');
+ const popup=window.open('about:blank','_blank');
+ if(popup)popup.opener=null;
+ control.setAttribute('aria-busy','true');
+ status.textContent='Готовим заявку для Telegram…';
+ try{
+  const response=await fetch(TELEGRAM_BOT.draftEndpoint,{
+   method:'POST',
+   headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({text}),
+   signal:AbortSignal.timeout(8000)
+  });
+  if(!response.ok)throw new Error('Draft unavailable');
+  const {start}=await response.json();
+  if(typeof start!=='string'||!/^[a-f0-9]{32}$/.test(start))throw new Error('Invalid draft');
+  if(save)rememberDiscussion(text);
+  const link=TG+'?start='+start;
+  status.textContent='Нажмите «Запустить» в Telegram, чтобы передать заявку мастеру.';
+  if(popup&&!popup.closed)popup.location.replace(link);else location.assign(link);
+ }catch{
+  if(popup&&!popup.closed)popup.close();
+  status.textContent='Не удалось подготовить заявку. Попробуйте ещё раз или позвоните мастеру.';
+ }finally{
+  control.removeAttribute('aria-busy');
+ }
 }
 
 const HISTORY_KEY='vamknam-discussion-history-v1';
@@ -333,7 +366,7 @@ function refreshDiscussionStorage(){
   const entries=history.map(entry=>`<li>
    <time datetime="${new Date(entry.createdAt).toISOString()}">${historyDate.format(entry.createdAt)}</time>
    <p>${esc(entry.text)}</p>
-   <a href="${telegramDraftURL(entry.text)}" target="_blank" rel="noopener">Открыть черновик в Telegram</a>
+   <a href="${telegramDraftURL(entry.text)}" target="_blank" rel="noopener" data-history-draft>Открыть черновик в Telegram</a>${botStatus}
   </li>`).join('');
   const content=entries?`<ul class="discussion-history-list">${entries}</ul><button class="history-clear" type="button" data-clear-discussion-history>Очистить историю</button>`:`<p>Пока нет сохранённых сообщений.</p>${choice?.mode==='allow'||path==='/cookies'?'':'<a href="cookies/">Настройки cookies и истории</a>'}`;
   historyBodies.forEach(body=>{if(body.innerHTML!==content)body.innerHTML=content;});
@@ -358,7 +391,7 @@ function discussionForm(items){
   <label class="field">Пожелания (необязательно)<textarea rows="3" maxlength="700" placeholder="Например, какую надпись добавить"></textarea></label>
   <input type="hidden" name="text" value="${esc(discussionDraft(items))}">
   <button class="button discussion-telegram" type="submit">Обсудить в Telegram ${icon('arrow')}</button>
-  ${phoneFallback()}
+  ${botStatus}${phoneFallback()}
  </form>
  <details class="discussion-history">
   <summary>История обсуждений</summary>
@@ -457,9 +490,14 @@ discussionDialog.addEventListener('click',e=>{
 });
 document.addEventListener('formdata',e=>{
  if(!e.target.matches('.discussion-form'))return;
- const wishes=e.target.querySelector('textarea').value.trim();
- if(wishes)e.formData.set('text',e.formData.get('text')+'\n\n'+wishes);
- rememberDiscussion(e.formData.get('text'));
+ const text=discussionMessage(e.target);
+ e.formData.set('text',text);
+ rememberDiscussion(text);
+});
+document.addEventListener('submit',e=>{
+ if(!TELEGRAM_BOT||!e.target.matches('.discussion-form'))return;
+ e.preventDefault();
+ void openBotDraft(discussionMessage(e.target),e.target.querySelector('button[type="submit"]'),true);
 });
 document.querySelector('#menu-toggle').addEventListener('click',e=>{const btn=e.currentTarget;const open=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',open);btn.setAttribute('aria-label',open?'Закрыть меню':'Открыть меню');document.querySelector('#main-nav').classList.toggle('open',open);});
 document.addEventListener('click',e=>{
@@ -470,8 +508,15 @@ document.addEventListener('click',e=>{
   refreshDiscussionStorage();
   toast('История обсуждений очищена');
  }
- const draft=e.target.closest('[data-discussion-draft]');
- if(draft)rememberDiscussion(new URL(draft.href).searchParams.get('text'));
+ const draft=e.target.closest('[data-discussion-draft], [data-history-draft]');
+ if(draft){
+  const text=new URL(draft.href).searchParams.get('text');
+  const saveDraft=draft.hasAttribute('data-discussion-draft');
+  if(TELEGRAM_BOT){
+   e.preventDefault();
+   void openBotDraft(text,draft,saveDraft);
+  }else if(saveDraft)rememberDiscussion(text);
+ }
  const save=e.target.closest('[data-save-product]');if(save)saveForDiscussion(save.dataset.saveProduct);
  const qty=e.target.closest('[data-cart-qty]');if(qty){const index=Number(qty.dataset.cartQty);const item=cart[index];if(item){item.qty=Math.max(1,Math.min(99,item.qty+Number(qty.dataset.delta)));refreshCartViews(`[data-cart-qty="${index}"][data-delta="${qty.dataset.delta}"]`);}}
  const remove=e.target.closest('[data-cart-remove]');if(remove){const index=Number(remove.dataset.cartRemove);if(cart[index]){cart.splice(index,1);refreshCartViews();}}

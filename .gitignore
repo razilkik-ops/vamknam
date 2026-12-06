@@ -3,3 +3,6 @@
 .local-server/
 *.log
 node_modules/
+.wrangler/
+.dev.vars*
+.env*

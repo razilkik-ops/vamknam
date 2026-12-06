@@ -9,5 +9,8 @@
   },
   "dependencies": {
     "ejs": "7.0.2"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
   }
 }

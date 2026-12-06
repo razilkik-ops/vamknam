@@ -13,7 +13,7 @@
       <a class="phone" href="tel:+375447535310" aria-label="Позвонить: +375 44 753-53-10">
         <img class="icon" src="assets/header/phone.webp" alt="" width="44" height="44"><span>+375 44 753-53-10</span>
       </a>
-      <a class="telegram" href="https://t.me/+375447535310" aria-label="Написать в Telegram">
+      <a class="telegram" href="<%= settings.telegramBot ? 'https://t.me/' + settings.telegramBot.username : 'https://t.me/+375447535310' %>" aria-label="Написать в Telegram">
         <img class="icon" src="assets/header/telegram.webp" alt="" width="44" height="44">
       </a>
     </div>

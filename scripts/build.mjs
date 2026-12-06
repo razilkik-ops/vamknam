@@ -5,6 +5,14 @@ import ejs from 'ejs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const settings = JSON.parse(await readFile(path.join(root,'site-settings.json'),'utf8'));
+if (settings.telegramBot) {
+  const {username,draftEndpoint}=settings.telegramBot;
+  const endpoint=new URL(draftEndpoint);
+  if (typeof username!=='string'||!/^[a-zA-Z0-9_]{5,32}$/.test(username)||endpoint.protocol!=='https:'||endpoint.pathname!=='/drafts'||
+      endpoint.username||endpoint.password||endpoint.search||endpoint.hash) {
+    throw new Error('Проверьте username и HTTPS-адрес /drafts в site-settings.json');
+  }
+}
 const pages = [
   ['index.html', 'Изделия из дерева с душой', '/'],
   ['catalog/index.html', 'Каталог', '/catalog'],
@@ -36,7 +44,7 @@ for (const [filename,title,currentPath] of pages) {
   const html = await ejs.renderFile(path.join(root,'views/layout.ejs'), {
     title,currentPath,pageClass,navigation,settings,
     base: depth ? '../'.repeat(depth) : './',
-    is404: filename === '404.html',assetVersion:'20261206-cookies-discussion-history'
+    is404: filename === '404.html',assetVersion:'20261206-telegram-bot'
   }, {rmWhitespace:true});
   const target = path.join(root,'dist',filename);
   await mkdir(path.dirname(target),{recursive:true});

@@ -763,3 +763,7 @@ body:has(#discussion-dialog[open]) { overflow: hidden; }
 @media (max-width: 480px) {
   .cookie-actions .button { flex: 1 1 141px; justify-content: center; }
 }
+
+.telegram-launch-status { margin: 8px 0 0; color: #705336; font-size: 15px; }
+.telegram-launch-status:empty { display: none; }
+.discussion-telegram[aria-busy="true"] { opacity: .7; cursor: progress; }

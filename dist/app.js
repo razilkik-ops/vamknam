@@ -266,8 +266,18 @@ function telegramAction(items){
  return `<a class="button discussion-telegram" href="${link}" target="_blank" rel="noopener">Обсудить в Telegram ${icon('arrow')}</a>${phoneFallback()}`;
 }
 function discussionForm(items){
+ const productPreviews=items.map(({id,qty})=>{
+  const product=getProduct(id);
+  return `<li class="consultation-item">
+   ${photo(product.image,'','consultation-item-photo')}
+   <div>
+    <strong>${esc(product.name)}</strong>
+    <span class="consultation-item-price">${priceHTML(product)}${qty>1?' · '+qty+' шт.':''}</span>
+   </div>
+  </li>`;
+ }).join('');
  return `<form class="discussion-form" action="${TG}" method="get" target="_blank" rel="noopener">
-  ${items.length?`<ul class="consultation-items">${items.map(({id,qty})=>`<li>${esc(getProduct(id).name)}${qty>1?' · '+qty+' шт.':''}</li>`).join('')}</ul>`:''}
+  ${productPreviews?`<ul class="consultation-items" role="list">${productPreviews}</ul>`:''}
   <label class="field">Пожелания (необязательно)<textarea rows="3" maxlength="700" placeholder="Например, какую надпись добавить"></textarea></label>
   <input type="hidden" name="text" value="${esc(discussionDraft(items))}">
   <button class="button discussion-telegram" type="submit">Обсудить в Telegram ${icon('arrow')}</button>

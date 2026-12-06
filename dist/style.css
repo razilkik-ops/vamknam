@@ -582,7 +582,35 @@ button:not(.main-photo):not(.thumb),.button,.order-button,.add-to-cart,#header .
   background: transparent;
   color: var(--ink);
 }
-.consultation-items { padding-left: 22px; margin: 0 0 18px; }
+.consultation-items {
+  display: grid;
+  gap: 8px;
+  padding: 0;
+  margin: 0 0 18px;
+  list-style: none;
+}
+.consultation-item {
+  display: grid;
+  grid-template-columns: clamp(68px, 18vw, 96px) minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #f7efdf;
+}
+.consultation-item-photo {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 7px;
+}
+.consultation-item-price {
+  display: block;
+  margin-top: 3px;
+  color: #705336;
+  font-weight: 700;
+}
 body:has(#discussion-dialog[open]) { overflow: hidden; }
 #discussion-dialog {
   width: min(460px, calc(100% - 32px));

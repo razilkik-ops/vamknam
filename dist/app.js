@@ -1,7 +1,8 @@
 'use strict';
 const IG='https://www.instagram.com/vamknam.by/';
 const PHONE='+375 44 753-53-10';
-const TG='tg://resolve?phone=375447535310';
+const PHONE_URL='tel:+375447535310';
+const TG='https://t.me/+375447535310';
 const SITE=window.VAMKNAM_SITE||{};
 const A='assets/reference/';
 const params=new URLSearchParams(location.search);
@@ -40,11 +41,11 @@ function saveCart(){
  try{localStorage.setItem('vamknam-reference-cart-v1',JSON.stringify(cart));}catch{}
  const count=itemCount();
  document.querySelectorAll('[data-cart-count]').forEach(el=>{el.textContent=count;if(el.classList.contains('cart-badge'))el.hidden=count===0;});
- document.querySelector('#header-cart').setAttribute('aria-label','Открыть список для обсуждения, '+itemCountText(count));
+ document.querySelector('#header-cart').setAttribute('aria-label',count?'Обсудить с мастером, '+itemCountText(count):'Обсудить с мастером');
 }
 function toast(text){const el=document.querySelector('#toast');el.textContent=text;el.classList.add('show');clearTimeout(toast.timer);toast.timer=setTimeout(()=>el.classList.remove('show'),3500);}
 function title(text,id=''){return `<h2 class="ornament-heading"${id?` id="${id}"`:''}><span>${icon('diamond')}</span>${text}<span>${icon('diamond')}</span></h2>`;}
-function productCard(p,compact=false){return `<article class="product-card ${compact?'compact-card':''}"><a class="card-image" href="${productURL(p)}">${photo(p.homeImage||p.image,p.name)}</a><div class="card-info"><h3><a href="${productURL(p)}">${esc(p.name)}</a></h3>${p.id==='custom'?'<p class="card-subtitle">Ваш дизайн или идея</p>':''}<p class="card-price">${priceHTML(p)}</p><a class="order-button" href="${p.id==='custom'?consultationURL(p):productURL(p)}">${p.id==='custom'?'Обсудить идею':'Подробнее'}</a></div></article>`;}
+function productCard(p,compact=false){return `<article class="product-card ${compact?'compact-card':''}"><a class="card-image" href="${productURL(p)}">${photo(p.homeImage||p.image,p.name)}</a><div class="card-info"><h3><a href="${productURL(p)}">${esc(p.name)}</a></h3>${p.id==='custom'?'<p class="card-subtitle">Ваш дизайн или идея</p>':''}<p class="card-price">${priceHTML(p)}</p><a class="order-button" href="${p.id==='custom'?consultationURL(p):productURL(p)}"${p.id==='custom'?' data-discuss-product="custom" aria-haspopup="dialog"':''}>${p.id==='custom'?'Обсудить идею':'Подробнее'}</a></div></article>`;}
 function home(){
  document.title='vamknam.by — именные сувениры с душой';
  const hits=['leaves','house','tree','custom','notebook','pig','mini-bar','key-mountains','key-owl','key-heart'].map(getProduct);
@@ -90,7 +91,7 @@ function catalog(){
  <nav class="catalog-categories" aria-label="Разделы каталога">${navigation.map(([value,label])=>`<a href="${catalogURL(value)}"${value===category?' aria-current="page"':''}>${esc(label)}</a>`).join('')}</nav>
  <div class="catalog-grid">${items.map(p=>productCard(p)).join('')}</div></div>`;
 }
-function productPage(id){const p=getProduct(id);if(!p)return notFound();document.title=p.name+' — vamknam.by';const leaves=id==='leaves';const mainImage=leaves?'key-product-portrait':p.image;app.innerHTML=`<section class="product-layout"><div class="product-gallery"><div class="gallery-primary"><button class="main-photo ${leaves?'portrait-photo':''}" type="button" aria-label="Увеличить фотографию" aria-haspopup="dialog">${photo(mainImage,p.name,'',true)}</button><span class="photo-magnifier" hidden aria-hidden="true"></span></div><div class="thumbnails"><button class="thumb active" data-photo="${mainImage}" aria-label="Основной вид">${photo(mainImage,'Основной вид изделия')}</button>${leaves?`<button class="thumb" data-photo="key-product-flat" aria-label="Вид под углом">${photo('key-product-flat','Изделие под углом')}</button>`:''}</div></div><div class="product-info">${breadcrumb(p.name,`<a href="catalog/">Каталог</a><span>/</span><a href="${catalogURL(p.category)}">${p.category}</a><span>/</span>`)}<h1>${esc(p.name)}</h1><p class="product-price">${priceHTML(p)}</p><p class="price-note">${p.price===null?'Мастер уточнит стоимость после обсуждения':'Ориентировочная стоимость. Итог зависит от размера и персонализации.'}</p><p class="product-description">${esc(p.description)}</p><dl class="product-specs">${[['leaf','Материал','Качественная фанера (берёза)'],['ruler','Размер',p.size||'Согласовывается при заказе'],['edit','Персонализация','Можно добавить имя или надпись'],['clock','Срок изготовления','Уточняйте у мастера']].map(([i,label,value])=>`<div>${icon(i)}<dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl><div class="product-request-actions"><a class="add-to-cart" href="${consultationURL(p)}">Обсудить с мастером ${icon('chat')}</a><button type="button" class="button save-for-discussion" data-save-product="${p.id}">Сохранить для обсуждения</button></div></div></section><dialog id="photo-dialog" aria-labelledby="photo-viewer-title">
+function productPage(id){const p=getProduct(id);if(!p)return notFound();document.title=p.name+' — vamknam.by';const leaves=id==='leaves';const mainImage=leaves?'key-product-portrait':p.image;app.innerHTML=`<section class="product-layout"><div class="product-gallery"><div class="gallery-primary"><button class="main-photo ${leaves?'portrait-photo':''}" type="button" aria-label="Увеличить фотографию" aria-haspopup="dialog">${photo(mainImage,p.name,'',true)}</button><span class="photo-magnifier" hidden aria-hidden="true"></span></div><div class="thumbnails"><button class="thumb active" data-photo="${mainImage}" aria-label="Основной вид">${photo(mainImage,'Основной вид изделия')}</button>${leaves?`<button class="thumb" data-photo="key-product-flat" aria-label="Вид под углом">${photo('key-product-flat','Изделие под углом')}</button>`:''}</div></div><div class="product-info">${breadcrumb(p.name,`<a href="catalog/">Каталог</a><span>/</span><a href="${catalogURL(p.category)}">${p.category}</a><span>/</span>`)}<h1>${esc(p.name)}</h1><p class="product-price">${priceHTML(p)}</p><p class="price-note">${p.price===null?'Мастер уточнит стоимость после обсуждения':'Ориентировочная стоимость. Итог зависит от размера и персонализации.'}</p><p class="product-description">${esc(p.description)}</p><dl class="product-specs">${[['leaf','Материал','Качественная фанера (берёза)'],['ruler','Размер',p.size||'Согласовывается при заказе'],['edit','Персонализация','Можно добавить имя или надпись'],['clock','Срок изготовления','Уточняйте у мастера']].map(([i,label,value])=>`<div>${icon(i)}<dt>${label}</dt><dd>${value}</dd></div>`).join('')}</dl><div class="product-request-actions"><a class="add-to-cart" href="${consultationURL(p)}" data-discuss-product="${p.id}" aria-haspopup="dialog">Обсудить с мастером ${icon('chat')}</a><button type="button" class="button save-for-discussion" data-save-product="${p.id}">Сохранить для обсуждения</button></div></div></section><dialog id="photo-dialog" aria-labelledby="photo-viewer-title">
  <div class="photo-viewer-header">
   <h2 id="photo-viewer-title">${esc(p.name)}</h2>
   <button class="photo-viewer-button" type="button" data-photo-close aria-label="Закрыть фотографию" autofocus>${icon('close')}</button>
@@ -253,6 +254,26 @@ function consultationItems(){
  if(product)return [{id:product.id,qty:1}];
  return params.get('selection')==='1'||params.has('checkout')?cart:[];
 }
+function discussionDraft(items){
+ const products=items.map(({id,qty})=>`${getProduct(id).name} — ${qty} шт.`);
+ return ['Здравствуйте! Хочу обсудить изготовление изделия.', ...products].join('\n');
+}
+function phoneFallback(){
+ return `<p class="discussion-phone">Нет Telegram? <a href="${PHONE_URL}">Позвонить мастеру: ${PHONE}</a></p>`;
+}
+function telegramAction(items){
+ const link=TG+'?text='+encodeURIComponent(discussionDraft(items));
+ return `<a class="button discussion-telegram" href="${link}" target="_blank" rel="noopener">Обсудить в Telegram ${icon('arrow')}</a>${phoneFallback()}`;
+}
+function discussionForm(items){
+ return `<form class="discussion-form" action="${TG}" method="get" target="_blank" rel="noopener">
+  ${items.length?`<ul class="consultation-items">${items.map(({id,qty})=>`<li>${esc(getProduct(id).name)}${qty>1?' · '+qty+' шт.':''}</li>`).join('')}</ul>`:''}
+  <label class="field">Пожелания (необязательно)<textarea rows="3" maxlength="700" placeholder="Например, какую надпись добавить"></textarea></label>
+  <input type="hidden" name="text" value="${esc(discussionDraft(items))}">
+  <button class="button discussion-telegram" type="submit">Обсудить в Telegram ${icon('arrow')}</button>
+  ${phoneFallback()}
+ </form>`;
+}
 function orderPage(){
  const items=consultationItems();
  app.innerHTML=`<div class="order-container order-design">
@@ -267,14 +288,9 @@ function orderPage(){
    <section class="order-step mail-step"><span class="order-number">4</span><div class="order-copy"><h2>Доставка почтой</h2><p>Можно обсудить отправку Белпочтой или Европочтой. Адрес или отделение сообщите мастеру после согласования доставки.</p></div><img class="order-art" src="assets/process/deliver.webp" alt="" width="160" height="160" loading="lazy"></section>
   </div>
   <section class="order-request" id="request">
-   <h2>Запрос на консультацию</h2>
-   <p>Подготовьте вопрос мастеру. Отправить его можно в Telegram, Instagram или по электронной почте.</p>
-   ${items.length?`<ul class="consultation-items">${items.map(item=>`<li>${esc(getProduct(item.id).name)}${item.qty>1?' · '+item.qty+' шт.':''}</li>`).join('')}</ul>`:''}
-   <form id="order-form">
-    <label class="field">Ваш вопрос или пожелания<textarea name="idea" maxlength="1000" ${items.length?'':'required'} placeholder="Например, какой размер можно сделать и когда изделие будет готово?"></textarea></label>
-    <button class="button" type="submit">Подготовить сообщение ${icon('arrow')}</button>
-    <div id="order-result"></div>
-   </form>
+   <h2>Обсудить с мастером</h2>
+   <p>Пожелания попадут в черновик сообщения. Стоимость и сроки обсудим в переписке или по телефону.</p>
+   ${discussionForm(items)}
   </section>
  </div>`;
  if(location.hash==='#request'||params.has('checkout')||params.has('custom'))requestAnimationFrame(()=>document.querySelector('#request').scrollIntoView());
@@ -289,7 +305,7 @@ function emptyCartContent(drawer=false){return `<div class="cart-empty"><span cl
 function renderCartDrawer(addedId=null){
  const content=document.querySelector('#cart-drawer-content');
  if(!cart.length){content.innerHTML=emptyCartContent(true);return;}
- content.innerHTML=`<div class="drawer-scroll">${addedId?`<div class="drawer-added" role="status">${icon('check')}<span>Изделие сохранено для обсуждения</span></div>`:''}<p class="drawer-count">${itemCountText()}</p><div class="drawer-items">${cart.map(cartEntry).join('')}</div></div><div class="drawer-summary"><p>Обсудите с мастером стоимость, персонализацию и получение.</p><a class="button drawer-checkout" href="how-to-order/?selection=1#request">Обсудить выбранное ${icon('arrow')}</a><a class="button drawer-view-cart" href="cart/">Открыть список</a><button type="button" class="drawer-continue" data-cart-close>Продолжить выбор</button></div>`;
+ content.innerHTML=`<div class="drawer-scroll">${addedId?`<div class="drawer-added" role="status">${icon('check')}<span>Изделие сохранено для обсуждения</span></div>`:''}<p class="drawer-count">${itemCountText()}</p><div class="drawer-items">${cart.map(cartEntry).join('')}</div></div><div class="drawer-summary"><p>Обсудите с мастером стоимость, персонализацию и получение.</p>${telegramAction(cart)}<a class="button drawer-view-cart" href="cart/">Открыть список</a><button type="button" class="drawer-continue" data-cart-close>Продолжить выбор</button></div>`;
 }
 function openCart(addedId=null){
  const drawer=document.querySelector('#cart-drawer');
@@ -303,7 +319,7 @@ function openCart(addedId=null){
 function closeCart(){document.querySelector('#cart-drawer').close();}
 function cartPage(){
  document.title='Список для обсуждения — vamknam.by';
- app.innerHTML=`<div class="standard-container cart-page">${breadcrumb('Список для обсуждения')}<div class="cart-page-heading"><h1>Список для обсуждения</h1>${cart.length?`<span>${itemCountText()}</span>`:''}</div>${cart.length?`<div class="cart-layout"><div><div class="cart-items">${cart.map(cartEntry).join('')}</div><a class="cart-continue-link" href="catalog/">← Продолжить выбор</a></div><aside class="cart-total"><h2>Обсудить выбранное</h2><div class="cart-summary-note">${icon('edit')}<p>Мастер ответит на вопросы и согласует с вами стоимость, срок и способ получения.</p></div><a class="button" href="how-to-order/?selection=1#request">Подготовить запрос ${icon('arrow')}</a></aside></div>`:emptyCartContent()}</div>`;
+ app.innerHTML=`<div class="standard-container cart-page">${breadcrumb('Список для обсуждения')}<div class="cart-page-heading"><h1>Список для обсуждения</h1>${cart.length?`<span>${itemCountText()}</span>`:''}</div>${cart.length?`<div class="cart-layout"><div><div class="cart-items">${cart.map(cartEntry).join('')}</div><a class="cart-continue-link" href="catalog/">← Продолжить выбор</a></div><aside class="cart-total"><h2>Обсудить выбранное</h2><div class="cart-summary-note">${icon('edit')}<p>Мастер ответит на вопросы и согласует с вами стоимость, срок и способ получения.</p></div>${telegramAction(cart)}</aside></div>`:emptyCartContent()}</div>`;
 }
 function refreshCartViews(focusSelector){
  const drawer=document.querySelector('#cart-drawer');
@@ -336,36 +352,31 @@ saveCart();
 const cartDrawer=document.querySelector('#cart-drawer');
 cartDrawer.addEventListener('close',()=>document.body.classList.remove('cart-open'));
 cartDrawer.addEventListener('click',e=>{if(e.target===cartDrawer){const r=cartDrawer.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)closeCart();}});
-document.querySelector('#header-cart').addEventListener('click',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey&&e.button===0){e.preventDefault();openCart();}});
+const discussionDialog=document.querySelector('#discussion-dialog');
+discussionDialog.addEventListener('click',e=>{
+ if(e.target.closest('[data-discussion-close]'))discussionDialog.close();
+});
+document.addEventListener('formdata',e=>{
+ if(!e.target.matches('.discussion-form'))return;
+ const wishes=e.target.querySelector('textarea').value.trim();
+ if(wishes)e.formData.set('text',e.formData.get('text')+'\n\n'+wishes);
+});
 document.querySelector('#menu-toggle').addEventListener('click',e=>{const btn=e.currentTarget;const open=btn.getAttribute('aria-expanded')!=='true';btn.setAttribute('aria-expanded',open);btn.setAttribute('aria-label',open?'Закрыть меню':'Открыть меню');document.querySelector('#main-nav').classList.toggle('open',open);});
 document.addEventListener('click',e=>{
  const save=e.target.closest('[data-save-product]');if(save)saveForDiscussion(save.dataset.saveProduct);
  const qty=e.target.closest('[data-cart-qty]');if(qty){const index=Number(qty.dataset.cartQty);const item=cart[index];if(item){item.qty=Math.max(1,Math.min(99,item.qty+Number(qty.dataset.delta)));refreshCartViews(`[data-cart-qty="${index}"][data-delta="${qty.dataset.delta}"]`);}}
  const remove=e.target.closest('[data-cart-remove]');if(remove){const index=Number(remove.dataset.cartRemove);if(cart[index]){cart.splice(index,1);refreshCartViews();}}
  if(e.target.closest('[data-cart-close]'))closeCart();
- if(e.target.closest('#copy-order'))copyOrder();
+ const discussion=e.target.closest('[data-discuss-product], #header-cart');
+ if(discussion&&e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+  e.preventDefault();
+  const product=getProduct(discussion.dataset.discussProduct);
+  const items=product?[{id:product.id,qty:1}]:cart;
+  const listLink=!product&&cart.length?`<a class="discussion-list-link" href="cart/">Редактировать список изделий</a>`:'';
+  discussionDialog.querySelector('.discussion-content').innerHTML=discussionForm(items)+listLink;
+  discussionDialog.showModal();
+ }
  if(e.target.closest('#main-nav a')){document.querySelector('#main-nav').classList.remove('open');document.querySelector('#menu-toggle').setAttribute('aria-expanded','false');}
 });
-let orderSummary='';
-document.addEventListener('submit',e=>{
- if(e.target.id!=='order-form')return;
- e.preventDefault();
- const data=new FormData(e.target);
- const idea=String(data.get('idea')||'').trim();
- const items=consultationItems();
- const details=items.map(item=>getProduct(item.id).name+' — '+item.qty+' шт.').join('\n');
- orderSummary=[
-  'Здравствуйте! Хотелось бы проконсультироваться по изделию.',
-  details,
-  idea,
-  'Подскажите, пожалуйста, возможные варианты, ориентировочную стоимость и сроки.'
- ].filter(Boolean).join('\n\n');
- const email=SITE.email?`<a class="button" href="mailto:${esc(SITE.email)}?subject=${encodeURIComponent('Вопрос об изделии')}&amp;body=${encodeURIComponent(orderSummary)}">Открыть письмо</a>`:'';
- const result=document.querySelector('#order-result');
- result.innerHTML=`<h3>Сообщение готово к отправке</h3><p>Скопируйте текст и вставьте его в переписку или откройте письмо с готовым текстом.</p><textarea class="summary-box" readonly aria-label="Текст сообщения">${esc(orderSummary)}</textarea><div class="result-actions"><button class="button" type="button" id="copy-order">Скопировать текст</button><a class="button" href="${TG}">Telegram</a><a class="button" href="${IG}" target="_blank" rel="noopener">Instagram</a>${email}</div>`;
- result.scrollIntoView({block:'center'});
-
-});
-async function copyOrder(){try{await navigator.clipboard.writeText(orderSummary);document.querySelector('#copy-order').textContent='Скопировано';toast('Сообщение скопировано');}catch{document.querySelector('.summary-box').select();toast('Выделенный текст можно скопировать вручную');}}
 const legacyPages={'#about':'about/','#reviews':'reviews/','#contacts':'contacts/'};
 if(path==='/'&&legacyPages[location.hash])location.replace(new URL(legacyPages[location.hash],document.baseURI));

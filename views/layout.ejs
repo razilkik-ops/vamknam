@@ -19,6 +19,13 @@
   <main id="app"></main>
   <%- include('partials/footer') %>
   <%- include('partials/cart-drawer') %>
+  <dialog id="discussion-dialog" aria-labelledby="discussion-title">
+    <div class="discussion-heading">
+      <h2 id="discussion-title">Обсудить с мастером</h2>
+      <button type="button" class="drawer-close" data-discussion-close aria-label="Закрыть окно" autofocus><img class="icon" src="assets/reference/close.svg" alt="" width="22" height="22"></button>
+    </div>
+    <div class="discussion-content"></div>
+  </dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <div id="cart-announcement" class="sr-only" role="status" aria-live="polite"></div>
 </body>

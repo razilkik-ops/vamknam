@@ -10,9 +10,9 @@
 <meta name="description" content="Авторские ключницы, копилки, блокноты и декор из дерева. Лазерная резка и персонализация. vamknam.by">
 <link rel="icon" href="assets/header/brand-flower.webp" type="image/webp">
 
-<link rel="stylesheet" href="style.css?v=20261206-hero-alignment">
+<link rel="stylesheet" href="style.css?v=20261206-discussion-telegram">
 <script>window.VAMKNAM_SITE={"email":"vamknamcraft@gmail.com","heroVideo":"assets/video/laser-engraving-restored.mp4","heroVideoPoster":"assets/video/laser-engraving-restored-poster.webp","heroVideoType":"video/mp4"};</script>
-<script defer src="app.js?v=20261206-hero-alignment"></script>
+<script defer src="app.js?v=20261206-discussion-telegram"></script>
 </head>
 <body class="detail-page">
 <header id="header" class="header">
@@ -38,13 +38,13 @@
 <a class="phone" href="tel:+375447535310" aria-label="Позвонить: +375 44 753-53-10">
 <img class="icon" src="assets/header/phone.webp" alt="" width="44" height="44"><span>+375 44 753-53-10</span>
 </a>
-<a class="telegram" href="tg://resolve?phone=375447535310" aria-label="Написать в Telegram">
+<a class="telegram" href="https://t.me/+375447535310" aria-label="Написать в Telegram">
 <img class="icon" src="assets/header/telegram.webp" alt="" width="44" height="44">
 </a>
 </div>
 <div class="header-actions">
-<a class="header-cart" id="header-cart" href="cart/" aria-label="Открыть список для обсуждения" aria-haspopup="dialog" aria-controls="cart-drawer">
-<img class="icon" src="assets/reference/chat.svg" alt="" width="44" height="44">
+<a class="header-cart" id="header-cart" href="cart/" aria-label="Обсудить с мастером" aria-haspopup="dialog" aria-controls="discussion-dialog">
+<img class="icon" src="assets/header/discussion.png" alt="" width="44" height="44">
 <span class="cart-badge" data-cart-count hidden>0</span>
 </a>
 <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Открыть меню" aria-controls="main-nav" aria-expanded="false">
@@ -61,6 +61,13 @@
 <button type="button" class="drawer-close" data-cart-close aria-label="Закрыть список"><img class="icon" src="assets/reference/close.svg" alt="" width="22" height="22"></button>
 </div>
 <div id="cart-drawer-content" class="drawer-content"></div>
+</dialog>
+<dialog id="discussion-dialog" aria-labelledby="discussion-title">
+<div class="discussion-heading">
+<h2 id="discussion-title">Обсудить с мастером</h2>
+<button type="button" class="drawer-close" data-discussion-close aria-label="Закрыть окно" autofocus><img class="icon" src="assets/reference/close.svg" alt="" width="22" height="22"></button>
+</div>
+<div class="discussion-content"></div>
 </dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="cart-announcement" class="sr-only" role="status" aria-live="polite"></div>
